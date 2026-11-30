@@ -5,7 +5,7 @@ import { checkIngredientData } from "./ingredientData";
 import { cleanTypedCode, isValidBarcode } from "./barcode";
 import { addToHistory, clearHistory, loadHistory, type HistoryEntry } from "./history";
 import { addToFavorites, clearFavorites, loadFavorites } from "./favorites";
-import { eraseProfile, hasRestrictions, loadProfile, saveProfile, type Profile } from "./profile";
+import { eraseProfile, greeting, hasRestrictions, loadProfile, saveProfile, type Profile } from "./profile";
 import { decideVerdict } from "./ruleEngine";
 import { HistoryScreen } from "./screens/HistoryScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
@@ -182,6 +182,7 @@ function Screens() {
       busy={busy}
       message={message}
       needsSetup={!hasRestrictions(profile)}
+      greeting={greeting(profile)}
       onLookup={(code) => void lookup(code)}
       onOpenProfile={() => go("profile")}
       onOpenHistory={() => go("history")}

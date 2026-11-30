@@ -3,7 +3,7 @@ import { lookupBarcode } from "./api";
 import { cleanTypedCode, isValidBarcode, normalizeScannedCode } from "./barcode";
 import { addToHistory, clearHistory, loadHistory } from "./history";
 import { addToFavorites, clearFavorites, loadFavorites } from "./favorites";
-import { DEFAULT_PROFILE, loadProfile, saveProfile, toggle } from "./profile";
+import { DEFAULT_PROFILE, greeting, loadProfile, saveProfile, toggle } from "./profile";
 import type { KeyValueStore } from "./storage";
 
 function memoryStore(): KeyValueStore & { data: Map<string, string> } {
@@ -25,6 +25,23 @@ describe("profile storage (this browser only)", () => {
     const store = memoryStore();
     saveProfile({ ...DEFAULT_PROFILE, avoid: ["dairy"], doubtfulPolicy: "avoid" }, store);
     expect(loadProfile(store)).toMatchObject({ avoid: ["dairy"], doubtfulPolicy: "avoid" });
+  });
+
+  it("saves the user's name and greets them", () => {
+    const store = memoryStore();
+    saveProfile({ ...DEFAULT_PROFILE, name: "  Sam " }, store);
+    const p = loadProfile(store);
+    expect(p.name).toBe("  Sam ");
+    expect(greeting(p)).toBe("Hello, Sam");
+    expect(greeting(DEFAULT_PROFILE)).toBeNull();
+    expect(greeting({ ...DEFAULT_PROFILE, name: "   " })).toBeNull();
+  });
+
+  it("an older saved profile without a name still loads", () => {
+    const store = memoryStore();
+    const { name: _unused, ...old } = DEFAULT_PROFILE;
+    store.setItem("sift.profile.v1", JSON.stringify({ ...old, avoid: ["egg"] }));
+    expect(loadProfile(store)).toMatchObject({ name: "", avoid: ["egg"] });
   });
 
   it("gives a saved profile that accepted every old certifier the new ones too", () => {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { toggle, type Profile } from "../profile";
+import { greeting, MAX_NAME_LENGTH, toggle, type Profile } from "../profile";
 import {
   CATEGORIES, CATEGORY_GROUPS, COMMON_ALLERGENS, HALAL_AGENCIES, KOSHER_AGENCIES, searchCategories, type Category,
 } from "../reference";
@@ -70,6 +70,7 @@ function SchemeRow({
 
 export function ProfileScreen({ profile, onChange, onBack, onErase }: Props) {
   const [query, setQuery] = useState("");
+  const hello = greeting(profile);
   const allergens = CATEGORIES.filter((c) => c.group === "allergen");
   const more = allergens.filter((c) => !COMMON_ALLERGENS.includes(c.id));
   const moreSelected = more.filter((c) => profile.avoid.includes(c.id)).length;
@@ -99,10 +100,24 @@ export function ProfileScreen({ profile, onChange, onBack, onErase }: Props) {
         <span className="spacer" />
       </header>
 
+      {hello && <p className="greeting">{hello}</p>}
       <h1 tabIndex={-1}>My restrictions</h1>
       <p className="lead">
         Sift uses these to decide each verdict. They are saved only on this device. Change them any time.
       </p>
+
+      <label className="field" htmlFor="profile-name">
+        Your name <span className="muted">(optional)</span>
+      </label>
+      <input
+        id="profile-name"
+        className="search"
+        autoComplete="given-name"
+        maxLength={MAX_NAME_LENGTH}
+        placeholder="What should Sift call you?"
+        value={profile.name}
+        onChange={(e) => onChange({ ...profile, name: e.target.value })}
+      />
 
       <h2 className="caps">Avoid</h2>
       <input

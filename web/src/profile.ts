@@ -13,6 +13,8 @@ export interface SchemePreference {
 
 export interface Profile {
   version: 1;
+  /** What to call the user ("Hello, Sam"). Optional, and like the rest it stays in this browser. */
+  name: string;
   /** Category ids to avoid, e.g. ["dairy", "gluten"]. */
   avoid: string[];
   kosher: SchemePreference;
@@ -23,6 +25,7 @@ export interface Profile {
 
 export const DEFAULT_PROFILE: Profile = {
   version: 1,
+  name: "",
   avoid: [],
   kosher: { on: false, accepted: KOSHER_AGENCIES.map((a) => a.id) },
   halal: { on: false, accepted: HALAL_AGENCIES.map((a) => a.id) },
@@ -56,6 +59,14 @@ export function saveProfile(profile: Profile, store?: KeyValueStore | null): boo
 
 export function eraseProfile(store?: KeyValueStore | null): void {
   removeKey(KEY, store ?? undefined);
+}
+
+export const MAX_NAME_LENGTH = 40;
+
+/** The greeting for the scan and profile screens, or null when no name is set. */
+export function greeting(p: Profile): string | null {
+  const name = (p.name ?? "").trim().slice(0, MAX_NAME_LENGTH);
+  return name ? `Hello, ${name}` : null;
 }
 
 export function hasRestrictions(p: Profile): boolean {

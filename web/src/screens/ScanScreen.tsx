@@ -7,6 +7,8 @@ interface Props {
   busy: boolean;
   message: string | null;
   needsSetup: boolean;
+  /** "Hello, Sam" when the user has set a name in their profile. */
+  greeting: string | null;
   onLookup: (code: string) => void;
   onOpenProfile: () => void;
   onOpenHistory: () => void;
@@ -27,7 +29,9 @@ function useWide(): boolean {
   return wide;
 }
 
-export function ScanScreen({ busy, message, needsSetup, onLookup, onOpenProfile, onOpenHistory, onOpenFavorites }: Props) {
+export function ScanScreen({
+  busy, message, needsSetup, greeting, onLookup, onOpenProfile, onOpenHistory, onOpenFavorites,
+}: Props) {
   const [scanning, setScanning] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
@@ -74,6 +78,7 @@ export function ScanScreen({ busy, message, needsSetup, onLookup, onOpenProfile,
         </button>
       </header>
 
+      {greeting && <p className="greeting">{greeting}</p>}
       <h1 tabIndex={-1}>Scan or type a barcode</h1>
       <p className="lead">Sift checks the ingredients against your allergies, diets and restrictions.</p>
 

@@ -641,3 +641,19 @@ details.more summary:focus-visible { outline: 3px solid var(--ink); outline-offs
   .shell .screen.dark .frame { aspect-ratio: 16 / 4; }
   .about-inner { gap: 16px; padding-top: 28px; padding-bottom: 28px; }
 }
+
+/* --- Greeting ("Hello, Sam") and the name field --- */
+.greeting {
+  margin: 4px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--good-fg);
+}
+.dark .greeting {
+  color: var(--mint);
+}
+.field {
+  display: block;
+  font-weight: 600;
+  margin: 8px 0 8px;
+}

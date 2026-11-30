@@ -1,5 +1,8 @@
+import { useState } from "react";
 import { toggle, type Profile } from "../profile";
-import { CATEGORIES, CATEGORY_GROUPS, HALAL_AGENCIES, KOSHER_AGENCIES, type Category } from "../reference";
+import {
+  CATEGORIES, CATEGORY_GROUPS, COMMON_ALLERGENS, HALAL_AGENCIES, KOSHER_AGENCIES, searchCategories, type Category,
+} from "../reference";
 
 interface Props {
   profile: Profile;
@@ -44,7 +47,7 @@ function SchemeRow({
           {name}
           {pref.on && accepted.length > 0 && <span className="muted"> ({accepted.join(", ")})</span>}
         </span>
-        <span className={`switch ${pref.on ? "on" : ""}`}>{pref.on ? "On" : "Off"}</span>
+        <span className={`switch ${pref.on ? "on" : ""}`} aria-hidden="true" />
       </button>
       {pref.on && (
         <div className="sub">
@@ -66,40 +69,91 @@ function SchemeRow({
 }
 
 export function ProfileScreen({ profile, onChange, onBack, onErase }: Props) {
+  const [query, setQuery] = useState("");
+  const allergens = CATEGORIES.filter((c) => c.group === "allergen");
+  const more = allergens.filter((c) => !COMMON_ALLERGENS.includes(c.id));
+  const moreSelected = more.filter((c) => profile.avoid.includes(c.id)).length;
+  // "More" starts open when something in it is already picked, then the user decides.
+  const [showMore, setShowMore] = useState(moreSelected > 0);
+  const matches = searchCategories(query);
+
+  const chips = (list: Category[]) => (
+    <div className="chips">
+      {list.map((c) => (
+        <Chip
+          key={c.id}
+          label={c.label}
+          on={profile.avoid.includes(c.id)}
+          onClick={() => onChange({ ...profile, avoid: toggle(profile.avoid, c.id) })}
+        />
+      ))}
+    </div>
+  );
+
   return (
     <main className="screen light">
       <header className="topbar">
         <button type="button" className="link" onClick={onBack}>
-          Back
+          Done
         </button>
         <span className="spacer" />
       </header>
 
-      <h1>My restrictions</h1>
+      <h1 tabIndex={-1}>My restrictions</h1>
       <p className="lead">
         Sift uses these to decide each verdict. They are saved only on this device. Change them any time.
       </p>
 
       <h2 className="caps">Avoid</h2>
-      {CATEGORY_GROUPS.map((group) => {
-        const inGroup = CATEGORIES.filter((c) => c.group === group.id);
-        if (inGroup.length === 0) return null;
-        return (
-          <div key={group.id}>
-            <div className="muted small">{group.label}</div>
-            <div className="chips">
-              {inGroup.map((c) => (
-                <Chip
-                  key={c.id}
-                  label={c.label}
-                  on={profile.avoid.includes(c.id)}
-                  onClick={() => onChange({ ...profile, avoid: toggle(profile.avoid, c.id) })}
-                />
-              ))}
-            </div>
+      <input
+        type="search"
+        className="search"
+        placeholder="Search, e.g. tomato, corn, MSG"
+        aria-label="Search allergies, intolerances and diets"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+
+      {query.trim() ? (
+        <div className="chip-group">
+          <div className="muted small" role="status">
+            {matches.length === 0
+              ? "Nothing matches. Try another word."
+              : `${matches.length} ${matches.length === 1 ? "match" : "matches"}`}
           </div>
-        );
-      })}
+          {chips(matches)}
+        </div>
+      ) : (
+        CATEGORY_GROUPS.map((group) => {
+          if (group.id === "allergen") {
+            return (
+              <div key={group.id}>
+                <div className="chip-group">
+                  <div className="muted small">Common allergens</div>
+                  {chips(allergens.filter((c) => COMMON_ALLERGENS.includes(c.id)))}
+                </div>
+                {more.length > 0 && (
+                  <details className="more chip-group" open={showMore} onToggle={(e) => setShowMore(e.currentTarget.open)}>
+                    <summary>
+                      More allergies and intolerances
+                      {moreSelected > 0 && <span className="count">{moreSelected} selected</span>}
+                    </summary>
+                    {chips(more)}
+                  </details>
+                )}
+              </div>
+            );
+          }
+          const inGroup = CATEGORIES.filter((c) => c.group === group.id);
+          if (inGroup.length === 0) return null;
+          return (
+            <div key={group.id} className="chip-group">
+              <div className="muted small">{group.label}</div>
+              {chips(inGroup)}
+            </div>
+          );
+        })
+      )}
 
       <h2 className="caps">Diets and rules</h2>
       <div className="card settings">

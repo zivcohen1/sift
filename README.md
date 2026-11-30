@@ -7,8 +7,8 @@ The API gets product data from Open Food Facts and USDA FoodData Central. The we
 checks it against your restrictions and stores your profile and history in your browser.
 
 Verdicts include **Not a match**, **Check before eating**, **Not sure**, and **No listed
-conflicts**. The knowledge base (version 0.2.0) covers 26 categories: 12 allergen, 4 medical, 6 diet and
-4 religious. It is a starting dictionary that still needs review by a domain expert, so coverage
+conflicts**. The knowledge base (version 0.3.0) covers 56 categories: 37 allergen (including niche ones such as
+celery, lupin, corn, peas, sesame, alpha-gal and nightshades), 4 medical, 11 diet and 4 religious. It is a starting dictionary that still needs review by a domain expert, so coverage
 is not complete.
 
 sift is live at: https://sift-web.siftmu.workers.dev/

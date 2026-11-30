@@ -54,6 +54,24 @@ describe("decideVerdict with the contract sample", () => {
   });
 });
 
+describe("doubtful rows follow their finding", () => {
+  it("a certified product's doubtful ingredient reads OK, not an amber Check", () => {
+    const e: EnrichedProduct = structuredClone(SAMPLE);
+    e.facts.categoryHits = [];
+    e.facts.ambiguous = [];
+    e.religious.kosher = {
+      scheme: "kosher",
+      status: "certified",
+      certifications: [{ agencyId: "ou", agencyName: "OU", confidence: "medium" }],
+      concerns: [{ ingredient: "natural flavor", severity: "doubtful" }],
+      summary: "Certification found: OU.",
+    };
+    const v = decideVerdict(e, profile({ kosher: { on: true, accepted: ["ou"] } }));
+    expect(v.level).toBe("good");
+    expect(ingredientTag("natural flavor", v).text).toBe("OK");
+  });
+});
+
 describe("certified products", () => {
   const certified = (agencyId: string, agencyName: string): EnrichedProduct => {
     const e: EnrichedProduct = structuredClone(SAMPLE);

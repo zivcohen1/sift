@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 
 // The barcode library is large, so it only downloads when the user taps Scan.
 const BarcodeScanner = lazy(() => import("../components/BarcodeScanner").then((m) => ({ default: m.BarcodeScanner })));
@@ -13,10 +13,25 @@ interface Props {
   onOpenFavorites: () => void;
 }
 
+/** True on wide screens, where the side panel shows and typing comes before the camera. */
+function useWide(): boolean {
+  const query = "(min-width: 1024px)";
+  const [wide, setWide] = useState(() => typeof matchMedia === "function" && matchMedia(query).matches);
+  useEffect(() => {
+    if (typeof matchMedia !== "function") return;
+    const mq = matchMedia(query);
+    const update = () => setWide(mq.matches);
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return wide;
+}
+
 export function ScanScreen({ busy, message, needsSetup, onLookup, onOpenProfile, onOpenHistory, onOpenFavorites }: Props) {
   const [scanning, setScanning] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
+  const wide = useWide();
 
   const startScan = () => {
     setCameraError(null);
@@ -27,6 +42,25 @@ export function ScanScreen({ busy, message, needsSetup, onLookup, onOpenProfile,
     e.preventDefault();
     if (typed.trim()) onLookup(typed);
   };
+
+  const typeForm = (
+    <form className="type-form" onSubmit={submitTyped}>
+      <label htmlFor="barcode">Type the barcode number</label>
+      <div className="type-row">
+        <input
+          id="barcode"
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="e.g. 3017620422003"
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+        />
+        <button type="submit" className="btn small" disabled={busy || !typed.trim()}>
+          Check
+        </button>
+      </div>
+    </form>
+  );
 
   const status = busy ? "Looking it up…" : (cameraError ?? message);
 
@@ -40,7 +74,7 @@ export function ScanScreen({ busy, message, needsSetup, onLookup, onOpenProfile,
         </button>
       </header>
 
-      <h1>Point at a barcode</h1>
+      <h1 tabIndex={-1}>Scan or type a barcode</h1>
       <p className="lead">Sift checks the ingredients against your allergies, diets and restrictions.</p>
 
       {needsSetup && (
@@ -48,6 +82,8 @@ export function ScanScreen({ busy, message, needsSetup, onLookup, onOpenProfile,
           Set your restrictions first, so Sift knows what to look for →
         </button>
       )}
+
+      {wide && typeForm}
 
       <div className="viewfinder">
         <div className="frame">
@@ -70,7 +106,8 @@ export function ScanScreen({ busy, message, needsSetup, onLookup, onOpenProfile,
         <p className="hint">{scanning ? "Hold the barcode inside the frame" : "Tap Scan and allow the camera"}</p>
       </div>
 
-      <p className="status" role="status" aria-live="polite">
+      {/* Problems (not found, camera blocked, server busy) get a warning box, not the "go" colour. */}
+      <p className={`status${status && !busy ? " notice" : ""}`} role="status" aria-live="polite">
         {status}
       </p>
 
@@ -92,22 +129,7 @@ export function ScanScreen({ busy, message, needsSetup, onLookup, onOpenProfile,
         )}
       </div>
 
-      <form className="type-form" onSubmit={submitTyped}>
-        <label htmlFor="barcode">Or type the barcode number</label>
-        <div className="type-row">
-          <input
-            id="barcode"
-            inputMode="numeric"
-            autoComplete="off"
-            placeholder="e.g. 3017620422003"
-            value={typed}
-            onChange={(e) => setTyped(e.target.value)}
-          />
-          <button type="submit" className="btn small" disabled={busy || !typed.trim()}>
-            Check
-          </button>
-        </div>
-      </form>
+      {!wide && typeForm}
     </main>
   );
 }

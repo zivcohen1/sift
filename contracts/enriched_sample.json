@@ -49,6 +49,13 @@
         "fromMayContain": false
       },
       {
+        "categoryId": "alpha_gal",
+        "term": "bacon",
+        "certainty": "definite",
+        "ingredient": "bacon bits",
+        "fromMayContain": false
+      },
+      {
         "categoryId": "tree_nut",
         "term": "tree nut",
         "certainty": "possible",
@@ -90,7 +97,7 @@
         ]
       }
     ],
-    "kbVersion": "0.2.0"
+    "kbVersion": "0.3.0"
   },
   "nutrientsPer100g": {
     "sodium_mg": 600,

@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { lookupBarcode } from "./api";
+import { AboutPanel } from "./components/AboutPanel";
 import { checkIngredientData } from "./ingredientData";
 import { cleanTypedCode, isValidBarcode } from "./barcode";
 import { addToHistory, clearHistory, loadHistory, type HistoryEntry } from "./history";
@@ -14,7 +15,17 @@ import type { ProductResponse } from "./types";
 
 type Screen = "scan" | "verdict" | "profile" | "history" | "favorites";
 
+/** On a computer the app sits next to a panel that explains Sift; on a phone the panel is hidden. */
 export function App() {
+  return (
+    <div className="shell">
+      <AboutPanel />
+      <Screens />
+    </div>
+  );
+}
+
+function Screens() {
   const [screen, setScreen] = useState<Screen>("scan");
   const [returnTo, setReturnTo] = useState<Screen>("scan");
   const [profile, setProfile] = useState<Profile>(() => loadProfile());
@@ -28,6 +39,17 @@ export function App() {
   const verdict = useMemo(() => (result ? decideVerdict(
     result.enriched, profile, checkIngredientData(result.product, result.enriched).hasConflict,
   ) : null), [result, profile]);
+
+  // Each screen starts at the top, and keyboard and screen-reader focus moves to its heading.
+  const firstRender = useRef(true);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    document.querySelector<HTMLElement>("main h1")?.focus();
+  }, [screen]);
 
   const go = (next: Screen) => {
     setReturnTo(screen);
@@ -54,12 +76,14 @@ export function App() {
       setResult(res.data);
       const currentVerdict = decideVerdict(res.data.enriched, profile,
         checkIngredientData(res.data.product, res.data.enriched).hasConflict);
+      // Without restrictions nothing can conflict, so don't record it as a green light.
+      const unchecked = !hasRestrictions(profile) && currentVerdict.level === "good";
       setHistory(addToHistory({
         barcode: res.data.barcode,
         name: res.data.product.name,
         brand: res.data.product.brand,
-        level: currentVerdict.level,
-        headline: headlineOf(currentVerdict),
+        level: unchecked ? "not_sure" : currentVerdict.level,
+        headline: unchecked ? "No restrictions set" : headlineOf(currentVerdict),
         savedAt: new Date().toISOString(),
       }));
       setScreen("verdict");
@@ -121,6 +145,7 @@ export function App() {
         favorites={screen === "favorites"}
         onBack={() => setScreen("scan")}
         onOpen={(barcode) => void lookup(barcode)}
+        onScan={() => setScreen("scan")}
         onClear={() => {
           if (screen === "favorites") {
             clearFavorites();
@@ -144,6 +169,10 @@ export function App() {
         onBack={() => setScreen("scan")}
         onSave={save}
         onOpenProfile={() => go("profile")}
+        onScanAnother={() => {
+          setMessage(null);
+          setScreen("scan");
+        }}
       />
     );
   }

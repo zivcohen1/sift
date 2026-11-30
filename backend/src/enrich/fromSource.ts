@@ -39,7 +39,11 @@ const TAG_AGENCIES: Array<{ pattern: RegExp; scheme: Scheme; id: string; name: s
   { pattern: /(^|:)(ok-kosher|kosher-ok)\b|organized-kashrut/, scheme: "kosher", id: "ok", name: "OK" },
   { pattern: /star-k/, scheme: "kosher", id: "star-k", name: "Star-K" },
   { pattern: /kof-k/, scheme: "kosher", id: "kof-k", name: "Kof-K" },
-  { pattern: /(^|:)(crc-kosher|kosher-crc)\b|chicago-rabbinical/, scheme: "kosher", id: "crc", name: "cRc" },
+  { pattern: /(^|:)(crc-kosher|kosher-crc|crc-pareve|crc-parve|crc-dairy)\b|chicago-rabbinical/, scheme: "kosher", id: "crc", name: "cRc" },
+  { pattern: /london-beth-din|(^|:)(kosher-lbd|klbd|klbd-kosher)\b/, scheme: "kosher", id: "klbd", name: "KLBD" },
+  { pattern: /(^|:)(cor-kosher|kosher-cor|cor-dairy|cor-pareve|cor-parve|cor-meat)\b|kashruth-council-of-canada/, scheme: "kosher", id: "cor", name: "COR" },
+  { pattern: /(^|:)(mk-kosher|kosher-mk|mk-pareve|mk-parve|mk-dairy)\b|montreal-kosher/, scheme: "kosher", id: "mk", name: "MK" },
+  { pattern: /manchester-beth-din/, scheme: "kosher", id: "mbd", name: "Manchester Beth Din" },
   { pattern: /islamic-food-and-nutrition-council|ifanca/, scheme: "halal", id: "ifanca", name: "IFANCA" },
 ];
 const GENERIC_TAG: Record<Scheme, RegExp> = {

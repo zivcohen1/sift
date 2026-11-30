@@ -7,10 +7,10 @@ const ids = new Set(kb.categories.map((c) => c.id));
 const hits = (text: string) => buildProductFacts(text).categoryHits.map((h) => h.categoryId);
 
 describe("knowledge base integrity", () => {
-  it("has the 26 categories from the design document (12 allergen, 4 medical, 6 diet, 4 religious)", () => {
-    expect(kb.categories).toHaveLength(26);
+  it("has 56 categories (37 allergen, 4 medical, 11 diet, 4 religious)", () => {
+    expect(kb.categories).toHaveLength(56);
     const count = (g: string) => kb.categories.filter((c) => c.group === g).length;
-    expect([count("allergen"), count("medical"), count("diet"), count("religious")]).toEqual([12, 4, 6, 4]);
+    expect([count("allergen"), count("medical"), count("diet"), count("religious")]).toEqual([37, 4, 11, 4]);
   });
 
   it("has unique ids and every category has a label, a group and at least one way to match", () => {

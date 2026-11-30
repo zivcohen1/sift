@@ -11,6 +11,7 @@ interface Props {
   onBack: () => void;
   onSave: () => void;
   onOpenProfile: () => void;
+  onScanAnother: () => void;
 }
 
 const SOURCE_NAMES: Record<string, string> = { open_food_facts: "Open Food Facts", usda: "USDA FoodData Central" };
@@ -21,12 +22,16 @@ export function headlineOf(verdict: Verdict): string {
     : (verdict.findings[0]?.title ?? LEVEL_TEXT[verdict.level].fallbackHeadline);
 }
 
-export function VerdictScreen({ data, verdict, hasRestrictions, saved, onBack, onSave, onOpenProfile }: Props) {
+export function VerdictScreen({
+  data, verdict, hasRestrictions, saved, onBack, onSave, onOpenProfile, onScanAnother,
+}: Props) {
   const { product, enriched } = data;
   const top = verdict.findings[0];
   const others = verdict.level === "good" ? verdict.findings : verdict.findings.slice(1);
   const sources = data.sources.map((s) => SOURCE_NAMES[s] ?? s).join(" and ");
   const quality = checkIngredientData(product, enriched);
+  // With no restrictions nothing can conflict: say so plainly instead of showing a green "no conflicts".
+  const unchecked = !hasRestrictions && verdict.level === "good";
 
   return (
     <main className="screen light">
@@ -46,19 +51,30 @@ export function VerdictScreen({ data, verdict, hasRestrictions, saved, onBack, o
         </div>
       </div>
 
-      <section className={`card verdict ${verdict.level}`} aria-live="polite">
-        <div className="eyebrow">{LEVEL_TEXT[verdict.level].eyebrow}</div>
-        <h1>{headlineOf(verdict)}</h1>
-        {verdict.level !== "good" && top && <p>{top.detail}</p>}
-        {!hasRestrictions && (
-          <p>
-            You haven't set any restrictions, so nothing can conflict yet.{" "}
-            <button type="button" className="inline-link" onClick={onOpenProfile}>
-              Set them now
-            </button>
-          </p>
-        )}
-      </section>
+      {unchecked ? (
+        <section className="card verdict none" aria-live="polite">
+          <div className="eyebrow">No restrictions set</div>
+          <h1 tabIndex={-1}>Set your restrictions to get a verdict</h1>
+          <p>Sift found the product, but you haven't told it what to avoid, so it can't judge it yet.</p>
+          <button type="button" className="btn dark-btn card-action" onClick={onOpenProfile}>
+            Set my restrictions
+          </button>
+        </section>
+      ) : (
+        <section className={`card verdict ${verdict.level}`} aria-live="polite">
+          <div className="eyebrow">{LEVEL_TEXT[verdict.level].eyebrow}</div>
+          <h1 tabIndex={-1}>{headlineOf(verdict)}</h1>
+          {verdict.level !== "good" && top && <p>{top.detail}</p>}
+          {!hasRestrictions && (
+            <p>
+              You haven't set any restrictions yet.{" "}
+              <button type="button" className="inline-link" onClick={onOpenProfile}>
+                Set them now
+              </button>
+            </p>
+          )}
+        </section>
+      )}
 
       {others.length > 0 && (
         <>
@@ -100,10 +116,12 @@ export function VerdictScreen({ data, verdict, hasRestrictions, saved, onBack, o
           <ul className="list">
             {enriched.facts.ingredients.map((ingredient, i) => {
               const tag = ingredientTag(ingredient, verdict);
+              // Rows with no issue get a quiet tag, so the flagged ones stand out.
+              const quiet = tag.level === "good" || unchecked;
               return (
                 <li key={`${ingredient}-${i}`}>
                   <span className="row-title">{ingredient}</span>
-                  <span className={`tag ${tag.level}`}>{tag.text}</span>
+                  {!unchecked && <span className={`tag ${quiet ? "plain" : tag.level}`}>{tag.text}</span>}
                 </li>
               );
             })}
@@ -118,7 +136,10 @@ export function VerdictScreen({ data, verdict, hasRestrictions, saved, onBack, o
       </p>
 
       <div className="bottom-bar">
-        <button type="button" className="btn dark-btn" onClick={onSave} disabled={saved}>
+        <button type="button" className="btn dark-btn" onClick={onScanAnother}>
+          Check another product
+        </button>
+        <button type="button" className="btn outline-btn" onClick={onSave} disabled={saved}>
           {saved ? "Added to favorites" : "Add to favorites"}
         </button>
       </div>

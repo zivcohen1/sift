@@ -3,7 +3,7 @@ import ambiguous from "../data/ambiguous.json";
 import religiousRules from "../data/religious_rules.json";
 import type { CategoryDef, AmbiguousDef, KnowledgeBase, ReligiousRule } from "./types";
 
-export const KB_VERSION = "0.2.0";
+export const KB_VERSION = "0.3.0";
 
 export function loadKnowledgeBase(): KnowledgeBase {
   return {
@@ -24,6 +24,7 @@ export function normalizeText(s: string): string {
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[\u2018\u2019]/g, "'")
+    .replace(/_/g, " ")
     .toLowerCase()
     .replace(/\s+/g, " ")
     .trim();

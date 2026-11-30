@@ -3,10 +3,13 @@ import type { CategoryDef, Certainty } from "../types";
 
 const E_NUMBER_RE = /\be[\s-]?(\d{3,4}[a-z]?)\b/gi;
 
-/** Remove whole-word phrases from normalized text, e.g. "turkey bacon" before looking for "bacon". */
+/**
+ * Remove whole-word phrases from normalized text, e.g. "turkey bacon" before looking for "bacon".
+ * Longest first, so "meatless bacon" goes before "meatless" could leave "bacon" behind.
+ */
 export function stripPhrases(text: string, phrases: readonly string[] = []): string {
   let s = text;
-  for (const phrase of phrases) {
+  for (const phrase of [...phrases].sort((a, b) => b.length - a.length)) {
     const re = cachedTermRegex(normalizeText(phrase));
     s = s.replace(new RegExp(re.source, "gi"), " ");
   }

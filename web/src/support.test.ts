@@ -27,6 +27,19 @@ describe("profile storage (this browser only)", () => {
     expect(loadProfile(store)).toMatchObject({ avoid: ["dairy"], doubtfulPolicy: "avoid" });
   });
 
+  it("gives a saved profile that accepted every old certifier the new ones too", () => {
+    const store = memoryStore();
+    const old = { ...DEFAULT_PROFILE, kosher: { on: true, accepted: ["ou", "ok", "star-k", "kof-k", "crc"] } };
+    saveProfile(old, store);
+    expect(loadProfile(store).kosher.accepted).toEqual(expect.arrayContaining(["klbd", "cor", "mk", "mbd"]));
+  });
+
+  it("keeps a narrowed certifier list as the user set it", () => {
+    const store = memoryStore();
+    saveProfile({ ...DEFAULT_PROFILE, kosher: { on: true, accepted: ["ou"] } }, store);
+    expect(loadProfile(store).kosher.accepted).toEqual(["ou"]);
+  });
+
   it("survives corrupted or blocked storage", () => {
     const store = memoryStore();
     store.setItem("sift.profile.v1", "{not json");

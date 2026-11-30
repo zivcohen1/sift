@@ -31,14 +31,21 @@ export const DEFAULT_PROFILE: Profile = {
 
 const KEY = "sift.profile.v1";
 
+/** The certifiers the first version of the app listed. A user who kept all of them gets the newer ones too. */
+const FIRST_KOSHER_AGENCIES = ["ou", "ok", "star-k", "kof-k", "crc"];
+
 export function loadProfile(store?: KeyValueStore | null): Profile {
   const saved = readJson<Partial<Profile> | null>(KEY, null, store ?? undefined);
   if (!saved || saved.version !== 1) return structuredClone(DEFAULT_PROFILE);
   // Fill in anything a newer version of the app added.
+  const kosher = { ...DEFAULT_PROFILE.kosher, ...saved.kosher };
+  if (FIRST_KOSHER_AGENCIES.every((id) => kosher.accepted.includes(id))) {
+    kosher.accepted = [...new Set([...kosher.accepted, ...DEFAULT_PROFILE.kosher.accepted])];
+  }
   return {
     ...structuredClone(DEFAULT_PROFILE),
     ...saved,
-    kosher: { ...DEFAULT_PROFILE.kosher, ...saved.kosher },
+    kosher,
     halal: { ...DEFAULT_PROFILE.halal, ...saved.halal },
   };
 }

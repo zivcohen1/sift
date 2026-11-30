@@ -161,12 +161,16 @@ function religiousFinding(
         : { match, level: doubtful, text: "Check" },
     ),
   );
+  // A doubtful row never looks worse than the finding it belongs to (a "Not sure" verdict
+  // doesn't get an amber "Check" row; a certified product's doubtful rows read OK).
   const finding = (level: Level, title: string, detail: string): Finding => ({
     level,
     title,
     detail,
     source: scheme,
-    marks,
+    marks: marks.map((m) =>
+      m.text === "Check" && LEVEL_RANK[m.level] > LEVEL_RANK[level] ? { ...m, level } : m,
+    ),
   });
 
   switch (a.status) {

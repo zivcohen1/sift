@@ -92,8 +92,9 @@ shape changes on purpose: `UPDATE_CONTRACT=1 npx vitest run` in `backend/`, then
 
 ## Knowledge-base data
 
-`data/*.json` holds the knowledge base (version 0.2.0): 26 categories in four groups
-(12 allergen, 4 medical, 6 diet, 4 religious), 12 ambiguous terms and 19 kosher/halal rules.
+`data/*.json` holds the knowledge base (version 0.3.0): 56 categories in four groups
+(37 allergen, 4 medical, 11 diet, 4 religious), 12 ambiguous terms and 41 kosher/halal rules.
+Kosher and halal also read the pork, shellfish, blood, insect and alcohol category lists.
 Wrong entries can hide an allergen, so change them through a pull request, keep
 `test/knowledge.test.ts` green, bump `KB_VERSION` in `src/refdata.ts`, and regenerate the
 contract fixture (`UPDATE_CONTRACT=1 npx vitest run test/contract.test.ts`).

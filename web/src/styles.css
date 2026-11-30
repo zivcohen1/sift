@@ -657,3 +657,36 @@ details.more summary:focus-visible { outline: 3px solid var(--ink); outline-offs
   font-weight: 600;
   margin: 8px 0 8px;
 }
+.name-form {
+  margin-bottom: 8px;
+}
+.name-row {
+  display: flex;
+  gap: 10px;
+}
+.name-row .search {
+  margin: 0;
+}
+.btn.ok-btn {
+  flex: none;
+  min-height: 48px;
+  padding: 0 22px;
+  background: var(--ink);
+  color: #fff;
+}
+.change-name {
+  margin-left: 10px;
+  min-height: 44px;
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: underline;
+}
+.greeting:has(.change-name) {
+  display: flex;
+  align-items: center;
+  margin: 0;
+}

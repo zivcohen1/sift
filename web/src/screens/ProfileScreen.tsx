@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { greeting, MAX_NAME_LENGTH, toggle, type Profile } from "../profile";
 import {
   CATEGORIES, CATEGORY_GROUPS, COMMON_ALLERGENS, HALAL_AGENCIES, KOSHER_AGENCIES, searchCategories, type Category,
@@ -71,6 +71,16 @@ function SchemeRow({
 export function ProfileScreen({ profile, onChange, onBack, onErase }: Props) {
   const [query, setQuery] = useState("");
   const hello = greeting(profile);
+  // The name box shows until the user presses OK; after that only the greeting (with "Change").
+  const [editingName, setEditingName] = useState(!hello);
+  const [draftName, setDraftName] = useState(profile.name);
+  const saveName = (e: FormEvent) => {
+    e.preventDefault();
+    const name = draftName.trim().slice(0, MAX_NAME_LENGTH);
+    onChange({ ...profile, name });
+    setDraftName(name);
+    setEditingName(!name);
+  };
   const allergens = CATEGORIES.filter((c) => c.group === "allergen");
   const more = allergens.filter((c) => !COMMON_ALLERGENS.includes(c.id));
   const moreSelected = more.filter((c) => profile.avoid.includes(c.id)).length;
@@ -100,24 +110,47 @@ export function ProfileScreen({ profile, onChange, onBack, onErase }: Props) {
         <span className="spacer" />
       </header>
 
-      {hello && <p className="greeting">{hello}</p>}
+      {hello && !editingName && (
+        <p className="greeting">
+          {hello}
+          <button
+            type="button"
+            className="change-name"
+            onClick={() => {
+              setDraftName(profile.name);
+              setEditingName(true);
+            }}
+          >
+            Change name
+          </button>
+        </p>
+      )}
       <h1 tabIndex={-1}>My restrictions</h1>
       <p className="lead">
         Sift uses these to decide each verdict. They are saved only on this device. Change them any time.
       </p>
 
-      <label className="field" htmlFor="profile-name">
-        Your name <span className="muted">(optional)</span>
-      </label>
-      <input
-        id="profile-name"
-        className="search"
-        autoComplete="given-name"
-        maxLength={MAX_NAME_LENGTH}
-        placeholder="What should Sift call you?"
-        value={profile.name}
-        onChange={(e) => onChange({ ...profile, name: e.target.value })}
-      />
+      {editingName && (
+        <form className="name-form" onSubmit={saveName}>
+          <label className="field" htmlFor="profile-name">
+            Your name <span className="muted">(optional)</span>
+          </label>
+          <div className="name-row">
+            <input
+              id="profile-name"
+              className="search"
+              autoComplete="given-name"
+              maxLength={MAX_NAME_LENGTH}
+              placeholder="What should Sift call you?"
+              value={draftName}
+              onChange={(e) => setDraftName(e.target.value)}
+            />
+            <button type="submit" className="btn ok-btn" disabled={!draftName.trim() && !profile.name}>
+              OK
+            </button>
+          </div>
+        </form>
+      )}
 
       <h2 className="caps">Avoid</h2>
       <input

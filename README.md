@@ -11,6 +11,8 @@ conflicts**. The knowledge base (version 0.2.0) covers 26 categories: 12 allerge
 4 religious. It is a starting dictionary that still needs review by a domain expert, so coverage
 is not complete.
 
+sift is live at: https://sift-web.siftmu.workers.dev/
+
 ## Repository layout
 
 | Path | Purpose |
